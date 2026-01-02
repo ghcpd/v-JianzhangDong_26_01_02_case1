@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_issues": 10,
+    "critical": 2,
+    "high": 4,
+    "medium": 3,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "run.py",
+      "line_numbers": [1, 2],
+      "original": "from app.main import run\n\nrun()",
+      "updated": "from app.main import run\nimport sys\n\nif __name__ == \"__main__\":\n    sys.exit(run())",
+      "fix_explanation": "Stopped executing on import and made the script return an exit code so callers/CI can detect failures."
+    },
+    {
+      "id": 2,
+      "file": "app/loader.py",
+      "line_numbers": [4, 5, 6],
+      "original": "f = open(path, \"r\", encoding=\"utf-8\")\n    data = json.load(f)\n    f.close()",
+      "updated": "with p.open(\"r\", encoding=\"utf-8\") as fh:\n        data = json.load(fh)",
+      "fix_explanation": "Use a context manager, validate file existence and JSON shape, and raise explicit errors instead of leaking resources."
+    },
+    {
+      "id": 3,
+      "file": "app/utils.py",
+      "line_numbers": [4, 5],
+      "original": "except:\n        return 0",
+      "updated": "if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError(...)\n    if b == 0:\n        return 0.0\n    return a / b",
+      "fix_explanation": "Removed bare except which masked errors; added type checks and explicit handling for divide-by-zero."
+    },
+    {
+      "id": 4,
+      "file": "app/analyzer.py",
+      "line_numbers": [4, 5, 6, 8],
+      "original": "for o in orders:\n        if o[\"status\"] == \"paid\":\n            total += o[\"amount\"]\n            count += 1\n\n    avg = total / count if count > 0 else 0",
+      "updated": "validate each order dict, coerce amount to float, skip invalid entries with logging, use safe_divide for average",
+      "fix_explanation": "Added input validation, defensive parsing, logging for skipped records and used safe_divide to avoid ZeroDivisionError."
+    },
+    {
+      "id": 5,
+      "file": "app/formatter.py",
+      "line_numbers": [2, 3, 4],
+      "original": "f\"Total Amount: {result['total_paid_amount']}\\n\"",
+      "updated": "format amounts with two decimals (e.g. {total:.2f})",
+      "fix_explanation": "Consistent numeric formatting and defensive defaults to avoid KeyError/format issues."
+    },
+    {
+      "id": 6,
+      "file": "app/main.py",
+      "line_numbers": [5],
+      "original": "orders = load_orders(\"data/orders.json\")",
+      "updated": "resolve data path relative to package root, accept path parameter, and return exit codes",
+      "fix_explanation": "Avoid hardcoded relative paths; improve testability and provide clear exit codes for CI."
+    },
+    {
+      "id": 7,
+      "file": "app/config.py",
+      "line_numbers": [1],
+      "original": "DEBUG = True",
+      "updated": "DEBUG = False\nPAID_STATUS = \"paid\"",
+      "fix_explanation": "Safer default for DEBUG and centralized constant for order status to avoid magic strings."
+    },
+    {
+      "id": 8,
+      "file": "app/__init__.py",
+      "line_numbers": [1],
+      "original": "(empty)",
+      "updated": "basic logging configuration on import",
+      "fix_explanation": "Provide a consistent, minimal logging config for the package so modules log usefully by default."
+    },
+    {
+      "id": 9,
+      "file": "tests/",
+      "line_numbers": [],
+      "original": "(no tests)",
+      "updated": "added unit and integration tests using unittest",
+      "fix_explanation": "Tests prevent regressions and verify that the technical-debt fixes work as intended."
+    },
+    {
+      "id": 10,
+      "file": "project scripts",
+      "line_numbers": [],
+      "original": "(none)",
+      "updated": "added requirements.txt, Dockerfile, setup.sh, run_test.(sh|bat), auto_test.py, README.md",
+      "fix_explanation": "Reproducible environment, automated testing, and clear developer documentation."
+    }
+  ]
+}

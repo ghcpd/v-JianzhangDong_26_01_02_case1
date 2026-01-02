@@ -1,0 +1,4 @@
+# No third-party runtime dependencies required for this project.
+# Add pinned dependencies here if you extend the project (example below):
+# pytest>=7.0.0
+setuptools>=42
