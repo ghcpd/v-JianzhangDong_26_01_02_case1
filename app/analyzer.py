@@ -2,12 +2,12 @@ def analyze_orders(orders):
     total = 0
     count = 0
 
-    for o in orders:
-        if o["status"] == "paid":
-            total += o["amount"]
+    for order in orders:
+        if order["status"] == "paid":
+            total += order["amount"]
             count += 1
 
-    avg = total / count if count > 0 else 0
+    avg = (total / count) if count > 0 else 0
 
     return {
         "total_paid_amount": total,

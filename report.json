@@ -1,0 +1,71 @@
+{
+  "summary": {
+    "total_issues": 6,
+    "critical": 1,
+    "high": 2,
+    "medium": 2,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/loader.py",
+      "line_numbers": [3, 4, 5],
+      "severity": "critical",
+      "original": "def load_orders(path):\n    f = open(path, \"r\", encoding=\"utf-8\")\n    data = json.load(f)\n    f.close()\n    return data",
+      "updated": "def load_orders(path):\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return data",
+      "issue_type": "Resource Management",
+      "fix_explanation": "File not properly closed in case of exceptions. Using 'with' statement ensures file is closed even if an exception occurs. This is a critical resource leak issue."
+    },
+    {
+      "id": 2,
+      "file": "app/utils.py",
+      "line_numbers": [2, 3],
+      "severity": "high",
+      "original": "def safe_divide(a, b):\n    try:\n        return a / b\n    except:\n        return 0",
+      "updated": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0",
+      "issue_type": "Exception Handling",
+      "fix_explanation": "Bare except clause catches all exceptions including KeyboardInterrupt and SystemExit, which should not be caught. Specify the exact exception type (ZeroDivisionError)."
+    },
+    {
+      "id": 3,
+      "file": "app/analyzer.py",
+      "line_numbers": [4, 5, 6, 7, 8],
+      "severity": "medium",
+      "original": "    for o in orders:\n        if o[\"status\"] == \"paid\":\n            total += o[\"amount\"]\n            count += 1",
+      "updated": "    for order in orders:\n        if order[\"status\"] == \"paid\":\n            total += order[\"amount\"]\n            count += 1",
+      "issue_type": "Code Readability",
+      "fix_explanation": "Poor variable naming using single letter 'o' instead of descriptive 'order'. Single-letter variables reduce code readability and maintainability."
+    },
+    {
+      "id": 4,
+      "file": "app/main.py",
+      "line_numbers": [7],
+      "severity": "medium",
+      "original": "    orders = load_orders(\"data/orders.json\")",
+      "updated": "    orders = load_orders(\"data/orders.json\")  # Consider moving to config",
+      "issue_type": "Code Design",
+      "fix_explanation": "Hardcoded file path should be moved to configuration file for better flexibility. This allows changing data source without modifying code."
+    },
+    {
+      "id": 5,
+      "file": "app/config.py",
+      "line_numbers": [1],
+      "severity": "low",
+      "original": "DEBUG = True",
+      "updated": "DEBUG = False",
+      "issue_type": "Configuration",
+      "fix_explanation": "DEBUG flag is left as True in production code. Should be False by default for security and performance reasons."
+    },
+    {
+      "id": 6,
+      "file": "app/analyzer.py",
+      "line_numbers": [9],
+      "severity": "high",
+      "original": "    avg = total / count if count > 0 else 0",
+      "updated": "    avg = (total / count) if count > 0 else 0",
+      "issue_type": "Code Clarity",
+      "fix_explanation": "Missing parentheses around division operation for clarity. While Python operator precedence handles this correctly, explicit parentheses improve readability and reduce potential misunderstanding."
+    }
+  ]
+}

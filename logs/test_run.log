@@ -1,0 +1,45 @@
+2026-01-02 10:37:27 - auto_test - INFO - ==================================================
+2026-01-02 10:37:27 - auto_test - INFO - Auto Test Script Started
+2026-01-02 10:37:27 - auto_test - INFO - Timestamp: 2026-01-02 10:37:27
+2026-01-02 10:37:27 - auto_test - INFO - ==================================================
+2026-01-02 10:37:27 - auto_test - INFO - Detected environment: windows
+2026-01-02 10:37:27 - auto_test - INFO - Detected Windows environment
+2026-01-02 10:37:27 - auto_test - INFO - Running tests using run_test.bat...
+2026-01-02 10:37:27 - auto_test - DEBUG - STDOUT:
+
+====================================
+Running Tests
+====================================
+
+Test 1: Running main application...
+Paid Orders: 2
+Total Amount: 320
+Average Amount: 160.0
+OK - Application executed successfully
+
+Test 2: Verifying loader uses context manager...
+OK - Loader uses context manager
+
+Test 3: Verifying exception handling...
+OK - Exception handling is specific
+
+Test 4: Checking for bare except clauses...
+OK - No bare except clauses found
+
+Test 5: Checking variable naming...
+OK - Proper variable naming used
+
+Test 6: Verifying DEBUG configuration...
+OK - DEBUG is set to False
+
+Test 7: Running Python syntax check...
+OK - All Python files have valid syntax
+
+====================================
+All Tests Passed
+====================================
+
+2026-01-02 10:37:27 - auto_test - INFO - ==================================================
+2026-01-02 10:37:27 - auto_test - INFO - TEST PASSED
+2026-01-02 10:37:27 - auto_test - INFO - Log file saved to: logs\test_run.log
+2026-01-02 10:37:27 - auto_test - INFO - ==================================================
