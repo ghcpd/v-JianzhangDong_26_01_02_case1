@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_issues": 9,
+    "critical": 0,
+    "high": 4,
+    "medium": 4,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/loader.py",
+      "line_numbers": [4, 5, 6],
+      "original": "f = open(path, \"r\", encoding=\"utf-8\")\n    data = json.load(f)\n    f.close()",
+      "updated": "p = Path(path)\n    if not p.exists():\n        raise FileNotFoundError(f\"Orders file not found: {p}\")\n\n    with p.open(\"r\", encoding=\"utf-8\") as fh:\n        data = json.load(fh)",
+      "fix_explanation": "Use a context manager for file I/O, validate path existence and ensure the file contains a JSON array; avoids resource leaks and unclear errors."
+    },
+    {
+      "id": 2,
+      "file": "app/utils.py",
+      "line_numbers": [2, 3, 4],
+      "original": "try:\n        return a / b\n    except:\n        return 0",
+      "updated": "try:\n        return a / b\n    except ZeroDivisionError:\n        return 0.0\n    except TypeError:\n        return 0.0",
+      "fix_explanation": "Replace bare except with targeted exception handling (ZeroDivisionError, TypeError) and return consistent float; improves reliability and debuggability."
+    },
+    {
+      "id": 3,
+      "file": "app/analyzer.py",
+      "line_numbers": [5, 6, 7, 10],
+      "original": "for o in orders:\n        if o[\"status\"] == \"paid\":\n            total += o[\"amount\"]\n            count += 1\n\n    avg = total / count if count > 0 else 0",
+      "updated": "for o in orders:\n        if not isinstance(o, dict):\n            continue\n        status = o.get(\"status\")\n        amount = o.get(\"amount\")\n        if status == PAID_STATUS and isinstance(amount, (int, float)):\n            total += float(amount)\n            count += 1\n\n    avg = safe_divide(total, count)",
+      "fix_explanation": "Add input validation, skip malformed entries, use a named PAID_STATUS constant and safe_divide for robust average calculation."
+    },
+    {
+      "id": 4,
+      "file": "app/formatter.py",
+      "line_numbers": [1, 2, 3],
+      "original": "f\"Paid Orders: {result['paid_order_count']}\\n\"\n        f\"Total Amount: {result['total_paid_amount']}\\n\"\n        f\"Average Amount: {result['average_paid_amount']}\"",
+      "updated": "paid_count = result.get(\"paid_order_count\", 0)\n    total = result.get(\"total_paid_amount\", 0.0)\n    avg = result.get(\"average_paid_amount\", 0.0)\n\n    return (\n        f\"Paid Orders: {paid_count}\\n\"\n        f\"Total Amount: {total:.2f}\\n\"\n        f\"Average Amount: {avg:.2f}\"\n    )",
+      "fix_explanation": "Validate result keys and format monetary values to two decimal places for consistent, user-friendly output."
+    },
+    {
+      "id": 5,
+      "file": "app/main.py",
+      "line_numbers": [5, 6, 7, 8],
+      "original": "orders = load_orders(\"data/orders.json\")\n    result = analyze_orders(orders)\n    report = format_report(result)\n    print(report)",
+      "updated": "orders_path = path or str(Path(\"data\") / \"orders.json\")\n    logger.debug(\"Loading orders from %s\", orders_path)\n    orders = load_orders(orders_path)\n    result = analyze_orders(orders)\n    report = format_report(result)\n    print(report)\n    return report",
+      "fix_explanation": "Make `run` accept an optional path, add logging and return the report string (improves testability and flexibility)."
+    },
+    {
+      "id": 6,
+      "file": "run.py",
+      "line_numbers": [1, 2],
+      "original": "from app.main import run\n\nrun()",
+      "updated": "import argparse\nfrom app.main import run\n\ndef _cli():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--data\", help=\"Path to orders JSON file\", default=\"data/orders.json\")\n    args = parser.parse_args()\n    run(args.data)\n\nif __name__ == \"__main__\":\n    _cli()",
+      "fix_explanation": "Avoid executing application code on import (use a CLI guard) and allow custom data path via arguments."
+    },
+    {
+      "id": 7,
+      "file": "app/config.py",
+      "line_numbers": [1, 2],
+      "original": "DEBUG = True\nTIMEZONE = \"UTC\"",
+      "updated": "import os\n\nDEBUG = os.getenv(\"DEBUG\", \"True\").lower() in (\"1\", \"true\", \"yes\")\nTIMEZONE = os.getenv(\"TIMEZONE\", \"UTC\")",
+      "fix_explanation": "Allow configuration via environment variables instead of hard-coded constants."
+    },
+    {
+      "id": 8,
+      "file": "tests/test_app.py",
+      "line_numbers": [],
+      "original": "<no tests present>",
+      "updated": "Added a comprehensive `unittest`-based test suite (loaders, analyzer, formatter, utils, main).",
+      "fix_explanation": "Add tests to prevent regressions and to verify the behavioural fixes."
+    },
+    {
+      "id": 9,
+      "file": "app/logging_config.py",
+      "line_numbers": [],
+      "original": "<no package-level logging configured>",
+      "updated": "Added `app/logging_config.py` and imported it to configure consistent logging across modules.",
+      "fix_explanation": "Establish package-wide logging configuration to improve observability and debugging."
+    }
+  ]
+}
