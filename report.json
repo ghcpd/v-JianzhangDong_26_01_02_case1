@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_issues": 10,
+    "critical": 0,
+    "high": 3,
+    "medium": 5,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/loader.py",
+      "line_numbers": [4,5,6],
+      "original": "f = open(path, \"r\", encoding=\"utf-8\")\n    data = json.load(f)\n    f.close()",
+      "updated": "with open(path, \"r\", encoding=\"utf-8\") as f:\n        data = json.load(f)",
+      "fix_explanation": "Use a context manager to ensure the file is always closed and add error handling for missing file or malformed JSON."
+    },
+    {
+      "id": 2,
+      "file": "app/utils.py",
+      "line_numbers": [3,4],
+      "original": "except:",
+      "updated": "except (ZeroDivisionError, TypeError):",
+      "fix_explanation": "Avoid bare except which hides unexpected exceptions; catch explicit exceptions and keep behavior to return 0 for division errors."
+    },
+    {
+      "id": 3,
+      "file": "app/main.py",
+      "line_numbers": [9],
+      "original": "print(report)",
+      "updated": "logger.info(report)\n    return report",
+      "fix_explanation": "Avoid printing directly; use structured logging and return the report so callers can decide how to display it. Make the orders file path configurable."
+    },
+    {
+      "id": 4,
+      "file": "run.py",
+      "line_numbers": [1,2,3],
+      "original": "from app.main import run\n\nrun()",
+      "updated": "from app.main import run\n\nif __name__ == \"__main__\":\n    run()",
+      "fix_explanation": "Prevent the script from executing when imported as a module by adding a __main__ guard."
+    },
+    {
+      "id": 5,
+      "file": "app/config.py",
+      "line_numbers": [1],
+      "original": "DEBUG = True",
+      "updated": "import os\nDEBUG = os.getenv(\"APP_DEBUG\", \"False\").lower() in (\"1\", \"true\")",
+      "fix_explanation": "Avoid shipping DEBUG=True; allow overriding via environment variables and default to False."
+    },
+    {
+      "id": 6,
+      "file": "app/formatter.py",
+      "line_numbers": [1,2,3],
+      "original": "f\"Total Amount: {result['total_paid_amount']}\n\"\n        f\"Average Amount: {result['average_paid_amount']}\"",
+      "updated": "f\"Total Amount: {result['total_paid_amount']:, .2f}\n\"\n        f\"Average Amount: {result['average_paid_amount']:, .2f}\"",
+      "fix_explanation": "Format monetary values with two decimal places and thousands separators for readability."
+    },
+    {
+      "id": 7,
+      "file": "app/analyzer.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9,10,11,12],
+      "original": "def analyze_orders(orders):\n    total = 0\n    count = 0\n\n    for o in orders:\n        if o[\"status\"] == \"paid\":\n            total += o[\"amount\"]\n            count += 1\n\n    avg = total / count if count > 0 else 0\n\n    return { ... }",
+      "updated": "def analyze_orders(orders: list) -> dict:\n    total = 0.0\n    count = 0\n    for o in orders:\n        try:\n            if str(o.get(\"status\",\"\")).lower() == \"paid\":\n                total += float(o.get(\"amount\", 0))\n                count += 1\n        except (ValueError, TypeError):\n            continue\n    avg = total / count if count > 0 else 0.0\n    return { ... }",
+      "fix_explanation": "Add input validation, explicit typing, and robust numeric conversion to avoid exceptions from malformed data."
+    },
+    {
+      "id": 8,
+      "file": "",
+      "line_numbers": [],
+      "original": "No tests present",
+      "updated": "Add pytest-based tests under tests/ to cover loader, analyzer, formatter, utils, and main behavior",
+      "fix_explanation": "Adding tests is required to verify correctness and prevent regressions."
+    },
+    {
+      "id": 9,
+      "file": "",
+      "line_numbers": [],
+      "original": "No logging configuration",
+      "updated": "Add logging configuration in `app/main.py` to initialize logging using `config.DEBUG`.",
+      "fix_explanation": "Centralized logging helps debugging and is required for testable output instead of prints."
+    },
+    {
+      "id": 10,
+      "file": "",
+      "line_numbers": [],
+      "original": "No environment replication files",
+      "updated": "Add `requirements.txt`, `Dockerfile`, `setup.sh`, `run_test.sh`, and `run_test.bat`",
+      "fix_explanation": "Provide reproducible environment setup and cross-platform test scripts."
+    }
+  ]
+}
