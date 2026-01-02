@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "total_issues": 7,
+    "critical": 0,
+    "high": 3,
+    "medium": 2,
+    "low": 2
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "app/loader.py",
+      "line_numbers": [3,4,5,6],
+      "original": "def load_orders(path):\n    f = open(path, \"r\", encoding=\"utf-8\")\n    data = json.load(f)\n    f.close()\n    return data",
+      "updated": "def load_orders(path: str) -> List[Dict[str, Any]]:\n    with open(path, \"r\", encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return data",
+      "fix_explanation": "Use context manager for file handling to ensure proper resource management and add type hints."
+    },
+    {
+      "id": 2,
+      "file": "app/utils.py",
+      "line_numbers": [1,2,3,4,5],
+      "original": "def safe_divide(a, b):\n    try:\n        return a / b\n    except:\n        return 0",
+      "updated": "def safe_divide(a: float, b: float) -> float:\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0.0",
+      "fix_explanation": "Catch specific exception instead of bare except and add type hints."
+    },
+    {
+      "id": 3,
+      "file": "app/analyzer.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],
+      "original": "def analyze_orders(orders):\n    total = 0\n    count = 0\n\n    for o in orders:\n        if o[\"status\"] == \"paid\":\n            total += o[\"amount\"]\n            count += 1\n\n    avg = total / count if count > 0 else 0\n\n    return {\n        \"total_paid_amount\": total,\n        \"paid_order_count\": count,\n        \"average_paid_amount\": avg\n    }",
+      "updated": "from typing import List, Dict, Any\n\ndef analyze_orders(orders: List[Dict[str, Any]]) -> Dict[str, float]:\n    if not isinstance(orders, list):\n        raise ValueError(\"Orders must be a list\")\n    \n    total = 0.0\n    count = 0\n\n    for o in orders:\n        if not isinstance(o, dict):\n            continue\n        if o.get(\"status\") == \"paid\":\n            amount = o.get(\"amount\", 0)\n            if isinstance(amount, (int, float)):\n                total += amount\n                count += 1\n\n    avg = total / count if count > 0 else 0.0\n\n    return {\n        \"total_paid_amount\": total,\n        \"paid_order_count\": count,\n        \"average_paid_amount\": avg\n    }",
+      "fix_explanation": "Add data validation to handle invalid inputs safely and add type hints."
+    },
+    {
+      "id": 4,
+      "file": "app/main.py",
+      "line_numbers": [1,2,3,4,5,6,7,8],
+      "original": "from app.loader import load_orders\nfrom app.analyzer import analyze_orders\nfrom app.formatter import format_report\n\ndef run():\n    orders = load_orders(\"data/orders.json\")\n    result = analyze_orders(orders)\n    report = format_report(result)\n    print(report)",
+      "updated": "import logging\nfrom app.loader import load_orders\nfrom app.analyzer import analyze_orders\nfrom app.formatter import format_report\nfrom app.config import DATA_PATH\n\nlogging.basicConfig(level=logging.INFO)\n\ndef run() -> None:\n    try:\n        logging.info(\"Loading orders...\")\n        orders = load_orders(DATA_PATH)\n        logging.info(f\"Loaded {len(orders)} orders.\")\n        result = analyze_orders(orders)\n        report = format_report(result)\n        print(report)\n        logging.info(\"Report generated successfully.\")\n    except Exception as e:\n        logging.error(f\"Error: {e}\")\n        print(f\"Error: {e}\")",
+      "fix_explanation": "Add error handling, logging, configurable paths, and type hints."
+    },
+    {
+      "id": 5,
+      "file": "app/formatter.py",
+      "line_numbers": [1,2,3,4,5,6],
+      "original": "def format_report(result):\n    return (\n        f\"Paid Orders: {result['paid_order_count']}\\n\"\n        f\"Total Amount: {result['total_paid_amount']}\\n\"\n        f\"Average Amount: {result['average_paid_amount']}\"\n    )",
+      "updated": "from typing import Dict\n\ndef format_report(result: Dict[str, float]) -> str:\n    return (\n        f\"Paid Orders: {result['paid_order_count']}\\n\"\n        f\"Total Amount: {result['total_paid_amount']}\\n\"\n        f\"Average Amount: {result['average_paid_amount']}\"\n    )",
+      "fix_explanation": "Add type hints for better code clarity."
+    },
+    {
+      "id": 6,
+      "file": "app/config.py",
+      "line_numbers": [1,2],
+      "original": "DEBUG = True\nTIMEZONE = \"UTC\"",
+      "updated": "DEBUG = True\nTIMEZONE = \"UTC\"\nDATA_PATH = \"data/orders.json\"",
+      "fix_explanation": "Add configurable data path to avoid hardcoding."
+    },
+    {
+      "id": 7,
+      "file": "app/main.py",
+      "line_numbers": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+      "original": "from app.loader import load_orders\nfrom app.analyzer import analyze_orders\nfrom app.formatter import format_report\n\ndef run():\n    try:\n        orders = load_orders(\"data/orders.json\")\n        result = analyze_orders(orders)\n        report = format_report(result)\n        print(report)\n    except Exception as e:\n        print(f\"Error: {e}\")",
+      "updated": "import logging\nfrom app.loader import load_orders\nfrom app.analyzer import analyze_orders\nfrom app.formatter import format_report\nfrom app.config import DATA_PATH\n\nlogging.basicConfig(level=logging.INFO)\n\ndef run() -> None:\n    try:\n        logging.info(\"Loading orders...\")\n        orders = load_orders(DATA_PATH)\n        logging.info(f\"Loaded {len(orders)} orders.\")\n        result = analyze_orders(orders)\n        report = format_report(result)\n        print(report)\n        logging.info(\"Report generated successfully.\")\n    except Exception as e:\n        logging.error(f\"Error: {e}\")\n        print(f\"Error: {e}\")",
+      "fix_explanation": "Add logging for better observability."
+    }
+  ]
+}

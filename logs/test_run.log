@@ -1,0 +1,10 @@
+[2026-01-02T11:11:04.306308] Starting test in windows environment
+Running tests...
+Paid Orders: 2
+Total Amount: 320.0
+Average Amount: 160.0
+TEST PASSED
+INFO:root:Loading orders...
+INFO:root:Loaded 3 orders.
+INFO:root:Report generated successfully.
+TEST PASSED

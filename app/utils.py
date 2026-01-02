@@ -1,5 +1,5 @@
-def safe_divide(a, b):
+def safe_divide(a: float, b: float) -> float:
     try:
         return a / b
-    except:
-        return 0
+    except ZeroDivisionError:
+        return 0.0
