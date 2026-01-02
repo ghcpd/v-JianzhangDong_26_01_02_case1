@@ -1,0 +1,21 @@
+---
+START: 2026-01-02T02:10:36.965806Z
+COMMAND: run_test.bat
+
+Running unit tests...
+test_basic_aggregation (test_analyzer.AnalyzerTests.test_basic_aggregation) ... ok
+test_empty_list (test_analyzer.AnalyzerTests.test_empty_list) ... ok
+test_formatting (test_formatter.FormatterTests.test_formatting) ... ok
+test_run_success (test_integration.IntegrationTests.test_run_success) ... ok
+test_load_existing_file (test_loader.LoaderTests.test_load_existing_file) ... ok
+test_missing_file_raises (test_loader.LoaderTests.test_missing_file_raises) ... 2026-01-02 10:10:37,178 ERROR [app.loader] Orders file not found: this-file-does-not-exist.json
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK
+2026/01/02 周五 10:10:37.17 TEST PASSED
+
+END: 2026-01-02T02:10:37.194773Z
+STATUS: TEST PASSED
