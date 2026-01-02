@@ -1,0 +1,7 @@
+# Project Dependencies
+# No external dependencies required for core functionality
+# Python 3.7+ is recommended
+
+# Development and Testing Dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
