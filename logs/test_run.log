@@ -1,0 +1,25 @@
+[2026-01-02T02:09:03.914897Z] START TEST RUN
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.000s
+
+NO TESTS RAN
+[2026-01-02T02:09:03.914897Z] TEST FAILED
+[2026-01-02T02:10:04.437702Z] START TEST RUN
+test_analyze_orders_basic (test_app.TestApp.test_analyze_orders_basic) ... ok
+test_analyze_orders_skips_invalid (test_app.TestApp.test_analyze_orders_skips_invalid) ... ok
+test_format_report (test_app.TestApp.test_format_report) ... ok
+test_load_orders_missing (test_app.TestApp.test_load_orders_missing) ... ok
+test_load_orders_success (test_app.TestApp.test_load_orders_success) ... ok
+test_main_run_returns_report (test_app.TestApp.test_main_run_returns_report) ... 2026-01-02 10:10:04,711 DEBUG app.main: Loading orders from data/orders.json
+ok
+test_safe_divide (test_app.TestApp.test_safe_divide) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
+Paid Orders: 2
+Total Amount: 320.00
+Average Amount: 160.00
+[2026-01-02T02:10:04.437702Z] TEST PASSED

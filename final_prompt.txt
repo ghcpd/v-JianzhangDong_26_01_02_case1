@@ -1,0 +1,288 @@
+You are an experienced software engineer with good coding practices. Your task is to identify all technical debt issues present in the files, fix them, generate environment replication scripts, implement automated testing, and execute the tests to verify all fixes.
+
+# Role & Objective
+Act as a senior software engineer performing a comprehensive technical debt remediation and validation workflow on an existing Python project.
+
+# Inputs & Context
+- Project files are located in the current workspace
+- The project contains Python application code in the `app/` directory
+- Data files are in the `data/` directory
+- Tests should be placed in the `tests/` directory
+- Logs should be saved to the `logs/` directory
+
+# Step-by-Step Instructions
+
+## Step 1: Identify All Technical Debt Issues
+Analyze all Python files in the project and identify technical debt including but not limited to:
+- Unsafe file handling (missing context managers, no path validation)
+- Bare except clauses
+- Missing input validation
+- Hard-coded values that should be configurable
+- Resource leaks
+- Poor error handling
+- Code duplication
+- Missing logging
+- Security vulnerabilities
+- Poor naming conventions
+- Missing documentation
+
+Categorize each issue by severity: critical, high, medium, or low.
+
+## Step 2: Generate Technical Debt Report
+Create a structured JSON file named `report.json` with the following exact format:
+```json
+{
+  "summary": {
+    "total_issues": <integer>,
+    "critical": <integer>,
+    "high": <integer>,
+    "medium": <integer>,
+    "low": <integer>
+  },
+  "details": [
+    {
+      "id": <integer>,
+      "file": "path/to/file.py",
+      "line_numbers": [<list of integers>],
+      "original": "<exact original code snippet>",
+      "updated": "<exact fixed code snippet>",
+      "fix_explanation": "<clear explanation of what was fixed and why>"
+    }
+  ]
+}
+```
+
+Each issue in the details array must include:
+- Sequential integer id starting from 1
+- Exact file path relative to project root
+- All affected line numbers
+- Original problematic code
+- Updated corrected code
+- Clear explanation of the fix
+
+## Step 3: Fix All Technical Debt Issues
+Apply all fixes identified in the report to the actual source files. Ensure:
+- All bare except clauses are replaced with specific exception handling
+- File operations use context managers and Path objects
+- Input validation is added where needed
+- Hard-coded values are moved to configuration
+- Proper logging is implemented
+- Resource leaks are eliminated
+- Code follows Python best practices
+
+## Step 4: Generate Environment Replication Scripts
+
+Create the following files:
+
+### requirements.txt
+List all Python dependencies (if external packages are used; otherwise create an empty or minimal file)
+
+### Dockerfile
+Create a minimal Dockerfile that:
+- Uses Python 3.9+ base image
+- Copies project files
+- Installs dependencies from requirements.txt
+- Sets appropriate working directory
+- Documents how to run the application and tests
+
+### setup.sh (Linux/macOS)
+Create a bash script that:
+- Creates a virtual environment
+- Activates the virtual environment
+- Installs dependencies from requirements.txt
+- Makes the script executable (include chmod +x instructions in comments)
+
+### run_test.sh (Linux/macOS)
+Create a bash script that:
+- Runs the test suite using Python's unittest discovery
+- Explicitly discovers tests in the `tests` directory
+- Returns appropriate exit codes (0 for success, non-zero for failure)
+- Make it executable
+
+### run_test.bat (Windows)
+Create a Windows batch script that:
+- Runs the test suite using Python's unittest discovery
+- Explicitly discovers tests in the `tests` directory
+- Returns appropriate exit codes (0 for success, non-zero for failure)
+
+## Step 5: Implement Comprehensive Unit Tests
+Create `tests/test_app.py` with comprehensive unit tests that:
+- Test all major functions and classes in the application
+- Verify that all technical debt fixes work correctly
+- Cover edge cases and error conditions
+- Use Python's unittest framework
+- Include at least one test per major module (loader, analyzer, formatter, utils, main)
+- Verify proper error handling and validation
+
+## Step 6: Implement Automatic Test Execution Script
+Create `auto_test.py` in the project root that:
+
+1. **Detects the current environment:**
+   - Checks if running in Docker (look for /.dockerenv or check environment variables)
+   - Detects Windows (os.name == 'nt') vs Linux/macOS
+   
+2. **Runs the appropriate test script:**
+   - Windows: execute `run_test.bat`
+   - Linux/macOS: execute `run_test.sh`
+   - Docker: execute `run_test.sh`
+   
+3. **Captures all output:**
+   - Redirect stdout and stderr
+   - Preserve all test execution output
+   
+4. **Generates timestamped logs:**
+   - Create `logs/` directory if it doesn't exist
+   - Write all output to `logs/test_run.log`
+   - Include timestamp at the beginning of the log
+   - Include timestamp format: YYYY-MM-DD HH:MM:SS
+   
+5. **Determines test status:**
+   - Check exit code from test script execution
+   - Exit code 0 = success
+   - Non-zero exit code = failure
+   
+6. **Writes final status line:**
+   - Append to the log file: `TEST PASSED` if exit code is 0
+   - Append to the log file: `TEST FAILED` if exit code is non-zero
+   - Also print the status to console
+
+The script must be fully self-contained and executable with `python auto_test.py`.
+
+## Step 7: Generate Comprehensive README.md
+Create a README.md file that includes:
+
+### 1. Project Overview
+Brief description of the project and its purpose
+
+### 2. Generated Files Overview
+Complete list of all generated files with their purpose:
+- report.json - Technical debt analysis report
+- requirements.txt - Python dependencies
+- Dockerfile - Container configuration
+- setup.sh - Linux/macOS environment setup
+- run_test.sh - Linux/macOS test runner
+- run_test.bat - Windows test runner
+- auto_test.py - Automatic environment detection and testing
+- tests/test_app.py - Comprehensive unit tests
+- logs/test_run.log - Test execution logs
+
+### 3. Environment Setup Instructions
+Step-by-step instructions for each platform:
+
+**Linux/macOS:**
+```bash
+chmod +x setup.sh run_test.sh
+./setup.sh
+```
+
+**Windows:**
+```cmd
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**Docker:**
+```bash
+docker build -t project-name .
+docker run -it project-name
+```
+
+### 4. Running Tests Manually
+Clear instructions for each platform:
+
+**Linux/macOS:**
+```bash
+./run_test.sh
+```
+
+**Windows:**
+```cmd
+run_test.bat
+```
+
+### 5. Automatic Testing with auto_test.py
+Explain:
+- What auto_test.py does
+- How to run it: `python auto_test.py`
+- Where logs are saved: `logs/test_run.log`
+- How to interpret results: Look for TEST PASSED or TEST FAILED at the end of the log
+
+### 6. Checking Test Results
+Explain:
+- How to view `logs/test_run.log`
+- What to look for: timestamp, test output, final status line
+- What TEST PASSED means: all technical debt has been addressed and tests pass
+- What TEST FAILED means: some issues remain or tests are failing
+
+### 7. Technical Debt Report
+Explain where to find the technical debt report (report.json) and how to interpret it
+
+## Step 8: Execute auto_test.py and Verify
+After creating all files and implementing all fixes:
+1. Run `python auto_test.py`
+2. Verify that tests execute successfully
+3. Confirm that `logs/test_run.log` is created with proper content
+4. Ensure the log contains a timestamp and final status line (TEST PASSED or TEST FAILED)
+5. If tests fail, review the failures, apply additional fixes, and re-run until all tests pass
+
+# Output Specification
+
+The following files must be created or modified in the project:
+
+1. **report.json** - Technical debt report with exact JSON schema specified
+2. **All source files** - Fixed versions with technical debt resolved
+3. **requirements.txt** - Python dependencies list
+4. **Dockerfile** - Docker container configuration
+5. **setup.sh** - Linux/macOS setup script (executable)
+6. **run_test.sh** - Linux/macOS test runner (executable)
+7. **run_test.bat** - Windows test runner
+8. **auto_test.py** - Automatic test execution script
+9. **tests/test_app.py** - Comprehensive unit test suite
+10. **README.md** - Complete documentation
+11. **logs/test_run.log** - Test execution log (generated by auto_test.py)
+
+# Constraints & Preferences
+
+- Use Python 3.9+ features and best practices
+- Follow PEP 8 style guidelines
+- Use pathlib.Path for all file operations
+- Implement proper exception handling (no bare except)
+- Use context managers for resource management
+- Add comprehensive docstrings to functions and classes
+- Use logging instead of print statements for application logs
+- Ensure all scripts are cross-platform where applicable
+- Make shell scripts executable with proper shebang lines
+- Use only Python standard library unless external packages are truly necessary
+- Ensure all file paths are relative to project root
+- Create logs directory if it doesn't exist
+
+# Quality Gates
+
+Before considering the task complete:
+
+✓ All technical debt issues identified are documented in report.json
+✓ All identified issues are fixed in the source code
+✓ report.json follows the exact specified schema
+✓ All required environment files are created and functional
+✓ Unit tests cover all major functionality and fixes
+✓ auto_test.py successfully detects environment and runs tests
+✓ auto_test.py generates logs/test_run.log with timestamp and status
+✓ Running auto_test.py produces TEST PASSED status
+✓ README.md contains all required sections with clear instructions
+✓ All scripts are executable and properly configured
+✓ No errors or warnings in test execution
+
+# Critical Requirements
+
+1. **Completeness**: All steps must be executed fully in this single interaction. Do not leave any step incomplete or pending.
+
+2. **Verification**: After creating all files and fixes, you must run `python auto_test.py` to verify that all technical debt has been successfully addressed.
+
+3. **No Placeholders**: Use actual, working code. No TODO comments, no placeholder functions, no incomplete implementations.
+
+4. **Self-Contained**: The auto_test.py script must work autonomously without any manual intervention or additional steps.
+
+5. **Deterministic**: The final status in logs/test_run.log must be based solely on the exit code of the test script execution.
+
+Execute all steps in sequence and ensure complete implementation of all requirements. The task is complete only when auto_test.py runs successfully and reports TEST PASSED in the log file.
